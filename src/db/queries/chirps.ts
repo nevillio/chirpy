@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
+import type { NewChirp } from '../../types.ts';
 import { db } from '../index.ts';
-import { chirps, type NewChirp } from '../schema.ts';
+import { chirps } from '../schema.ts';
 
 export async function createChirp(chirp: NewChirp) {
 	const [result] = await db

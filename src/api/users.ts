@@ -34,7 +34,7 @@ export async function handleUserLogin(req: Request, res: Response) {
 	validateCredentials(email, password);
 
 	const userResponse = await authenticateUser(email, password);
-	const userId = userResponse.id || '';
+	const userId = userResponse.id;
 	const jwt = makeJWT(userId, config.jwt.defaultDuration, config.jwt.secret);
 	const refreshToken = makeRefreshToken();
 

@@ -1,6 +1,6 @@
 import { checkPasswordHash, hashPassword } from '../auth/auth.ts';
 import { createUser, getUser } from '../db/queries/users.ts';
-import type { NewUser } from '../db/schema.ts';
+import type { UserResponse } from '../types.ts';
 import { BadRequestError, UnauthorizedError } from './errors.ts';
 
 const INVALID_CREDENTIALS_MSG = 'incorrect email or password';
@@ -16,7 +16,6 @@ export function validateCredentials(email: string, password: string) {
 	}
 }
 
-export type UserResponse = Omit<NewUser, 'hashed_password'>;
 export async function createAndGetResponse(
 	email: string,
 	password: string,

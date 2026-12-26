@@ -37,9 +37,3 @@ export const refresh_tokens = pgTable('refresh_tokens', {
 	expiresAt: timestamp('expires_at').notNull(),
 	revokedAt: timestamp('revoked_at'),
 });
-
-export type NewUser = typeof users.$inferInsert;
-
-export type NewChirp = typeof chirps.$inferInsert;
-
-export type NewRefreshToken = typeof refresh_tokens.$inferInsert;
