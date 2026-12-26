@@ -14,6 +14,7 @@ import {
 	middlewareLogResponse,
 	middlewareMetricsInc,
 } from './api/middleware.ts';
+import { handleTokenRefresh, handleTokenRevoke } from './api/refresh_tokens.ts';
 import {
 	handleUserCreation,
 	handleUserLogin,
@@ -37,6 +38,10 @@ app.post('/api/chirps', handleChirpCreation);
 app.get('/api/users', handleUsersFetch);
 app.post('/api/users', handleUserCreation);
 app.post('/api/login/', handleUserLogin);
+
+// refresh_tokens
+app.post('/api/refresh', handleTokenRefresh);
+app.post('/api/revoke', handleTokenRevoke);
 
 //admin
 app.get('/admin/metrics', handleMetricsRead);

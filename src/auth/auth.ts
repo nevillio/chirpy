@@ -4,6 +4,7 @@ import type { Request } from 'express';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 import { BadRequestError, UnauthorizedError } from '../api/errors.ts';
 import { config } from '../config.ts';
+import { validateRefreshToken } from '../db/queries/refresh_tokens.ts';
 
 type Payload = Pick<JwtPayload, 'iss' | 'sub' | 'iat' | 'exp'>;
 export function hashPassword(password: string): Promise<string> {
@@ -62,4 +63,10 @@ export function getBearerToken(req: Request): string {
 
 export function makeRefreshToken(): string {
 	return crypto.randomBytes(32).toString('hex');
+}
+
+export async function refreshToken(token: string): Promise<{ token: string }> {
+	const userId = await validateRefreshToken(token);
+	const jwt = makeJWT(userId, config.jwt.defaultDuration, config.jwt.secret);
+	return { token: jwt };
 }

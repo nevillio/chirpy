@@ -1,9 +1,9 @@
 import { asc, eq } from 'drizzle-orm';
-import type { NewUser } from '../../types.ts';
+import type { NewUser, User } from '../../types.ts';
 import { db } from '../index.ts';
 import { users } from '../schema.ts';
 
-export async function createUser(user: NewUser) {
+export async function createUser(user: NewUser): Promise<User> {
 	const [result] = await db
 		.insert(users)
 		.values(user)
