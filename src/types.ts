@@ -9,3 +9,8 @@ export type Chirp = typeof chirps.$inferSelect;
 
 export type NewRefreshToken = typeof refresh_tokens.$inferInsert;
 export type RefreshToken = typeof refresh_tokens.$inferSelect;
+
+export type LoginCredentials = {
+	email: string;
+	password: string;
+};

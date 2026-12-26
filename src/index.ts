@@ -19,6 +19,7 @@ import {
 	handleUserCreation,
 	handleUserLogin,
 	handleUsersFetch,
+	handleUserUpdation,
 } from './api/users.ts';
 
 const app: Express = express();
@@ -38,6 +39,7 @@ app.post('/api/chirps', handleChirpCreation);
 app.get('/api/users', handleUsersFetch);
 app.post('/api/users', handleUserCreation);
 app.post('/api/login/', handleUserLogin);
+app.put('/api/users', handleUserUpdation);
 
 // refresh_tokens
 app.post('/api/refresh', handleTokenRefresh);

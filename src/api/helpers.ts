@@ -1,11 +1,14 @@
 import { checkPasswordHash, hashPassword } from '../auth/auth.ts';
-import { createUser, getUser } from '../db/queries/users.ts';
-import type { UserResponse } from '../types.ts';
-import { BadRequestError, UnauthorizedError } from './errors.ts';
+import { createUser, getUser, updateUser } from '../db/queries/users.ts';
+import type { LoginCredentials, User, UserResponse } from '../types.ts';
+import { BadRequestError, NotFoundError, UnauthorizedError } from './errors.ts';
 
 const INVALID_CREDENTIALS_MSG = 'incorrect email or password';
 
-export function validateCredentials(email: string, password: string) {
+export function validateCredentials({
+	email = '',
+	password = '',
+}: Partial<LoginCredentials> = {}) {
 	// NOTE: Type and isEmpty checks can be performed from the client side.
 	if (typeof email !== 'string' || email.trim() === '') {
 		throw new BadRequestError('Email should be valid');
@@ -14,6 +17,8 @@ export function validateCredentials(email: string, password: string) {
 	if (typeof password !== 'string' || password.trim() === '') {
 		throw new BadRequestError('Password should be valid');
 	}
+
+	return { email: email.trim(), password };
 }
 
 export async function createAndGetResponse(
@@ -21,13 +26,33 @@ export async function createAndGetResponse(
 	password: string,
 ): Promise<UserResponse> {
 	const hashedPassword = await hashPassword(password);
-	const user = await createUser({ email, hashed_password: hashedPassword });
+	const user = await createUser({
+		email,
+		hashed_password: hashedPassword,
+	});
+
 	if (!user) {
 		throw new BadRequestError('Email is already in use');
 	}
 
-	const { hashed_password: _hashedPassword, ...userResponse } = user;
-	return userResponse;
+	return toUserResponse(user);
+}
+
+export async function updateAndGetResponse(
+	userId: string,
+	email: string,
+	password: string,
+): Promise<UserResponse> {
+	const hashedPassword = await hashPassword(password);
+	const user = await updateUser(
+		{ email, hashed_password: hashedPassword },
+		userId,
+	);
+	if (!user) {
+		throw new NotFoundError('User not found');
+	}
+
+	return toUserResponse(user);
 }
 
 export async function authenticateUser(
@@ -39,9 +64,13 @@ export async function authenticateUser(
 		throw new UnauthorizedError(INVALID_CREDENTIALS_MSG);
 	}
 
-	const { hashed_password, ...userResponse } = user;
-	if (!(await checkPasswordHash(password, hashed_password))) {
+	if (!(await checkPasswordHash(password, user.hashed_password))) {
 		throw new UnauthorizedError(INVALID_CREDENTIALS_MSG);
 	}
+	return toUserResponse(user);
+}
+
+function toUserResponse(user: User): UserResponse {
+	const { hashed_password: _hashedPassword, ...userResponse } = user;
 	return userResponse;
 }

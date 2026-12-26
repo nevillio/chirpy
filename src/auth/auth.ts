@@ -43,11 +43,7 @@ export function validateJWT(tokenString: string, secret: string): string {
 	throw new UnauthorizedError('token invalid');
 }
 
-export function extractBearerToken(authorization: string | undefined): string {
-	if (authorization == null) {
-		throw new BadRequestError('No token');
-	}
-
+export function extractBearerToken(authorization: string): string {
 	const regex = /(?<scheme>\w+)\s+(?<token>[A-Za-z0-9._-]+)/;
 	const { scheme = '', token = '' } = authorization.match(regex)?.groups || {};
 	if (scheme !== 'Bearer' || token === '') {
@@ -58,6 +54,9 @@ export function extractBearerToken(authorization: string | undefined): string {
 
 export function getBearerToken(req: Request): string {
 	const authHeader = req.get('authorization');
+	if (!authHeader) {
+		throw new UnauthorizedError('No token');
+	}
 	return extractBearerToken(authHeader);
 }
 
