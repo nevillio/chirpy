@@ -43,7 +43,7 @@ const db: DBConfig = {
 
 const jwt: JWTConfig = {
 	defaultDuration: 60 * 60,
-	refreshDuration: 60 * 60 * 24 * 60,
+	refreshDuration: 60 * 60 * 24 * 60 * 1000,
 	secret: envOrThrow('SECRET'),
 	issuer: 'chirpy',
 };
