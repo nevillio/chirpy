@@ -1,5 +1,7 @@
+import type { Request } from 'express';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BadRequestError, UnauthorizedError } from '../errors.ts';
+import { getAPIKey } from './auth.ts';
 import {
 	checkPasswordHash,
 	extractBearerToken,
@@ -74,7 +76,7 @@ describe('extracting bearer tokens', () => {
 	});
 
 	it('should throw for invalid header', () => {
-		let authHeader;
+		let authHeader: string | undefined;
 		expect(() => {
 			extractBearerToken(authHeader);
 		}).toThrowError(BadRequestError);
@@ -85,5 +87,39 @@ describe('extracting bearer tokens', () => {
 		expect(() => {
 			extractBearerToken(authHeader);
 		}).toThrowError(BadRequestError);
+	});
+});
+
+describe('extracting api key', () => {
+	function mockRequest(authHeader?: string): Request {
+		return { get: () => authHeader } as unknown as Request;
+	}
+
+	it('should return the api key for valid header', () => {
+		const apiKey = 'valid-api-key';
+		const header = `ApiKey ${apiKey}`;
+		expect(getAPIKey(mockRequest(header))).toBe(apiKey);
+	});
+
+	it('should extract the key even if there are extra parts', () => {
+		const apiKey = 'super-duper-key kummanam';
+		const header = `ApiKey ${apiKey}`;
+		expect(getAPIKey(mockRequest(header))).toBe('super-duper-key');
+	});
+
+	it('should throw for invalid header', () => {
+		expect(() => getAPIKey(mockRequest())).toThrowError(UnauthorizedError);
+	});
+
+	it('should throw for wrong scheme', () => {
+		expect(() => getAPIKey(mockRequest('Bearer correct-key'))).toThrowError(
+			BadRequestError,
+		);
+	});
+
+	it('should throw for missing key', () => {
+		expect(() => getAPIKey(mockRequest('ApiKey'))).toThrowError(
+			BadRequestError,
+		);
 	});
 });

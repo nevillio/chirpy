@@ -14,6 +14,7 @@ type APIConfig = {
 	fileServerHits: number;
 	port: number;
 	platform: string;
+	polkaKey: string;
 };
 
 type DBConfig = {
@@ -32,6 +33,7 @@ const api: APIConfig = {
 	fileServerHits: 0,
 	port: Number(envOrThrow('PORT')),
 	platform: envOrThrow('PLATFORM'),
+	polkaKey: envOrThrow('POLKA_KEY'),
 };
 
 const db: DBConfig = {

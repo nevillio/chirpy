@@ -69,11 +69,16 @@ export function extractBearerToken(authorization: string | undefined): string {
 	return token;
 }
 
-export function getBearerToken(req: Request): string {
+export function getHeader(req: Request): string {
 	const authHeader = req.get('authorization');
 	if (!authHeader) {
 		throw new UnauthorizedError('No token');
 	}
+	return authHeader;
+}
+
+export function getBearerToken(req: Request): string {
+	const authHeader = getHeader(req);
 	return extractBearerToken(authHeader);
 }
 
