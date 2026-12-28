@@ -1,12 +1,12 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { BadRequestError, ForbiddenError } from '../api/errors.ts';
+import { BadRequestError, UnauthorizedError } from '../errors.ts';
 import {
 	checkPasswordHash,
 	extractBearerToken,
 	hashPassword,
 	makeJWT,
 	validateJWT,
-} from './auth.ts';
+} from './helpers.ts';
 
 describe('Password Hashing', () => {
 	const password1 = 'correctPassword123!';
@@ -49,7 +49,9 @@ describe('JSON web tokens', () => {
 	});
 
 	it('should throw for an invalid token', () => {
-		expect(() => validateJWT(token2, wrongSecret)).toThrowError(ForbiddenError);
+		expect(() => validateJWT(token2, wrongSecret)).toThrowError(
+			UnauthorizedError,
+		);
 	});
 
 	it('should reject a token that has expired', () => {
@@ -60,7 +62,7 @@ describe('JSON web tokens', () => {
 
 		expect(() => {
 			validateJWT(token, correctSecret);
-		}).toThrowError(ForbiddenError);
+		}).toThrowError(UnauthorizedError);
 	});
 });
 

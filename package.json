@@ -6,7 +6,7 @@
 	"scripts": {
 		"build": "pnpm exec tsc",
 		"start": "node dist/index.js",
-		"dev": "tsx watch src/index.ts",
+		"dev": "tsx watch --inspect src/index.ts",
 		"generate": "drizzle-kit generate",
 		"migrate": "drizzle-kit migrate",
 		"test": "vitest --run"

@@ -1,6 +1,4 @@
 import type { Request, Response } from 'express';
-import { getBearerToken, validateJWT } from '../auth/auth.ts';
-import { config } from '../config.ts';
 import {
 	createChirp,
 	deleteChirp,
@@ -8,6 +6,7 @@ import {
 	getChirps,
 } from '../db/queries/chirps.ts';
 import { BadRequestError, ForbiddenError, NotFoundError } from './errors.ts';
+import { getLoggedUserId } from './helpers.ts';
 import { respondWithJSON } from './json.ts';
 
 function censor(chirp: string) {
@@ -39,8 +38,7 @@ export async function handleChirpFetch(req: Request, res: Response) {
 export async function handleChirpCreation(req: Request, res: Response) {
 	const { body: chirp } = req.body ?? {};
 
-	const token = getBearerToken(req);
-	const userId = validateJWT(token, config.jwt.secret);
+	const userId = getLoggedUserId(req);
 	const body = validateChirp(chirp);
 
 	try {
@@ -66,8 +64,7 @@ export async function handleChirpDeletion(req: Request, res: Response) {
 		throw new NotFoundError('Chirp not found');
 	}
 
-	const token = getBearerToken(req);
-	const userId = validateJWT(token, config.jwt.secret);
+	const userId = getLoggedUserId(req);
 
 	if (chirp.userId !== userId) {
 		throw new ForbiddenError('Action not allowed');

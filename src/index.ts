@@ -4,6 +4,7 @@ import { handleReadinessRead } from './api/readiness.ts';
 import { config } from './config.ts';
 import './db/migrationClient.ts';
 import { handleUsersReset } from './admin/reset.ts';
+import { handleUserLogin } from './api/auth/auth.ts';
 import {
 	handleChirpCreation,
 	handleChirpDeletion,
@@ -18,11 +19,10 @@ import {
 import { handleTokenRefresh, handleTokenRevoke } from './api/refresh_tokens.ts';
 import {
 	handleUserCreation,
-	handleUserLogin,
 	handleUsersFetch,
 	handleUserUpdation,
-	handleUserUpgrade,
 } from './api/users.ts';
+import { handleUserUpgrade } from './api/webhooks.ts';
 
 const app: Express = express();
 const port = config.api.port;

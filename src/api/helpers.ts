@@ -1,9 +1,9 @@
-import { checkPasswordHash, hashPassword } from '../auth/auth.ts';
-import { createUser, getUser, updateUser } from '../db/queries/users.ts';
+import type { Request } from 'express';
+import { getBearerToken, hashPassword, validateJWT } from './auth/helpers.ts';
+import { config } from '../config.ts';
+import { createUser, updateUser } from '../db/queries/users.ts';
 import type { LoginCredentials, User, UserResponse } from '../types.ts';
-import { BadRequestError, NotFoundError, UnauthorizedError } from './errors.ts';
-
-const INVALID_CREDENTIALS_MSG = 'incorrect email or password';
+import { BadRequestError, NotFoundError } from './errors.ts';
 
 export function validateCredentials({
 	email = '',
@@ -55,26 +55,17 @@ export async function updateAndGetResponse(
 	return toUserResponse(user);
 }
 
-export async function authenticateUser(
-	email: string,
-	password: string,
-): Promise<UserResponse> {
-	const user = await getUser(email);
-	if (user === null) {
-		throw new UnauthorizedError(INVALID_CREDENTIALS_MSG);
-	}
-
-	if (!(await checkPasswordHash(password, user.hashed_password))) {
-		throw new UnauthorizedError(INVALID_CREDENTIALS_MSG);
-	}
-	return toUserResponse(user);
-}
-
-function toUserResponse(user: User): UserResponse {
+export function toUserResponse(user: User): UserResponse {
 	const {
 		hashed_password: _hashedPassword,
 		is_chirpy_red: isChirpyRed,
 		...userResponse
 	} = user;
 	return { isChirpyRed, ...userResponse };
+}
+
+export function getLoggedUserId(req: Request): string {
+	const token = getBearerToken(req);
+	const userId = validateJWT(token, config.jwt.secret);
+	return userId;
 }
