@@ -6,6 +6,7 @@ import './db/migrationClient.ts';
 import { handleUsersReset } from './admin/reset.ts';
 import {
 	handleChirpCreation,
+	handleChirpDeletion,
 	handleChirpFetch,
 	handleChirpsFetch,
 } from './api/chirps.ts';
@@ -34,6 +35,7 @@ app.get('/api/healthz', handleReadinessRead);
 app.get('/api/chirps', handleChirpsFetch);
 app.get('/api/chirps/:chirpId', handleChirpFetch);
 app.post('/api/chirps', handleChirpCreation);
+app.delete('/api/chirps/:chirpId', handleChirpDeletion);
 
 // users
 app.get('/api/users', handleUsersFetch);

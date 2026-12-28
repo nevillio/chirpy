@@ -1,8 +1,13 @@
 import type { Request, Response } from 'express';
 import { getBearerToken, validateJWT } from '../auth/auth.ts';
 import { config } from '../config.ts';
-import { createChirp, getChirp, getChirps } from '../db/queries/chirps.ts';
-import { BadRequestError, NotFoundError } from './errors.ts';
+import {
+	createChirp,
+	deleteChirp,
+	getChirp,
+	getChirps,
+} from '../db/queries/chirps.ts';
+import { BadRequestError, ForbiddenError, NotFoundError } from './errors.ts';
 import { respondWithJSON } from './json.ts';
 
 function censor(chirp: string) {
@@ -47,6 +52,32 @@ export async function handleChirpCreation(req: Request, res: Response) {
 	} catch (error: any) {
 		throw new Error(error);
 	}
+}
+
+export async function handleChirpDeletion(req: Request, res: Response) {
+	const { chirpId } = req.params;
+
+	if (typeof chirpId !== 'string') {
+		throw new BadRequestError('Invalid chirp ID');
+	}
+
+	const chirp = await getChirp(chirpId);
+	if (chirp == null) {
+		throw new NotFoundError('Chirp not found');
+	}
+
+	const token = getBearerToken(req);
+	const userId = validateJWT(token, config.jwt.secret);
+
+	if (chirp.userId !== userId) {
+		throw new ForbiddenError('Action not allowed');
+	}
+
+	const deleted = await deleteChirp(chirpId);
+	if (!deleted) {
+		throw new Error(`Failed to delete chirp with id: ${chirpId}`);
+	}
+	res.status(204).send();
 }
 
 function validateChirp(chirp: string) {
