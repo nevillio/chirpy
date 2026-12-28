@@ -24,11 +24,11 @@ export async function handleChirpFetch(req: Request, res: Response) {
 	}
 
 	const chirp = await getChirp(chirpId);
-	if (chirp != null) {
-		respondWithJSON(res, 200, chirp);
+	if (chirp == null) {
+		throw new NotFoundError('Chirp not found');
 	}
 
-	throw new NotFoundError('Chirp not found');
+	respondWithJSON(res, 200, chirp);
 }
 
 export async function handleChirpCreation(req: Request, res: Response) {
