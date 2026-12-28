@@ -71,6 +71,10 @@ export async function authenticateUser(
 }
 
 function toUserResponse(user: User): UserResponse {
-	const { hashed_password: _hashedPassword, ...userResponse } = user;
-	return userResponse;
+	const {
+		hashed_password: _hashedPassword,
+		is_chirpy_red: isChirpyRed,
+		...userResponse
+	} = user;
+	return { isChirpyRed, ...userResponse };
 }

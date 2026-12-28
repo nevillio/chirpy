@@ -50,6 +50,13 @@
       "when": 1795461057926,
       "tag": "0006_misty_chronomancer",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798454764021,
+      "tag": "0007_deep_tyrannus",
+      "breakpoints": true
     }
   ]
 }

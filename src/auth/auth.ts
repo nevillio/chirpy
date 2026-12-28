@@ -69,3 +69,9 @@ export async function refreshToken(token: string): Promise<{ token: string }> {
 	const jwt = makeJWT(userId, config.jwt.defaultDuration, config.jwt.secret);
 	return { token: jwt };
 }
+
+export function getLoggedUserId(req: Request): string {
+	const token = getBearerToken(req);
+	const userId = validateJWT(token, config.jwt.secret);
+	return userId;
+}

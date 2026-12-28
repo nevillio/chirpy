@@ -1,4 +1,11 @@
-import { pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+	boolean,
+	pgTable,
+	text,
+	timestamp,
+	uuid,
+	varchar,
+} from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
 	id: uuid('id').primaryKey().defaultRandom(),
@@ -9,6 +16,7 @@ export const users = pgTable('users', {
 		.$onUpdate(() => new Date()),
 	email: varchar('email', { length: 256 }).unique().notNull(),
 	hashed_password: varchar().notNull(),
+	is_chirpy_red: boolean().default(false),
 });
 
 export const chirps = pgTable('chirps', {

@@ -14,3 +14,8 @@ export type LoginCredentials = {
 	email: string;
 	password: string;
 };
+
+export type UpgradeWebhookBody = {
+	data?: { userId?: string };
+	event?: string;
+};

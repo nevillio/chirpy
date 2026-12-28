@@ -21,6 +21,7 @@ import {
 	handleUserLogin,
 	handleUsersFetch,
 	handleUserUpdation,
+	handleUserUpgrade,
 } from './api/users.ts';
 
 const app: Express = express();
@@ -40,8 +41,13 @@ app.delete('/api/chirps/:chirpId', handleChirpDeletion);
 // users
 app.get('/api/users', handleUsersFetch);
 app.post('/api/users', handleUserCreation);
-app.post('/api/login/', handleUserLogin);
 app.put('/api/users', handleUserUpdation);
+
+// login
+app.post('/api/login/', handleUserLogin);
+
+// webhooks
+app.post('/api/polka/webhooks', handleUserUpgrade);
 
 // refresh_tokens
 app.post('/api/refresh', handleTokenRefresh);

@@ -8,6 +8,7 @@ export async function handleUsersReset(req: Request, res: Response) {
 		throw new ForbiddenError('Reset is only allowed in dev environments');
 	}
 	config.api.fileServerHits = 0;
+	// TODO: Fix this
 	await deleteAllUsers();
 	res.send('All users deleted');
 }
