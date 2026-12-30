@@ -13,12 +13,14 @@ function censor(chirp: string) {
 	return chirp.replace(/\b(kerfuffle|sharbert|fornax)\b/gi, '****');
 }
 
-export async function handleChirpsFetch(_req: Request, res: Response) {
-	const chirps = await getChirps();
-	if (chirps.length > 0) {
-		respondWithJSON(res, 200, chirps);
+export async function handleChirpsFetch(req: Request, res: Response) {
+	const { authorId } = req.query;
+	if (authorId !== undefined && typeof authorId !== 'string') {
+		throw new BadRequestError('Invalid authorId');
 	}
-	respondWithJSON(res, 200, 'No chirps found');
+
+	const chirps = await getChirps(authorId || '');
+	respondWithJSON(res, 200, chirps);
 }
 
 export async function handleChirpFetch(req: Request, res: Response) {
